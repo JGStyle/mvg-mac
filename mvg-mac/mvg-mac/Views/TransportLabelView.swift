@@ -6,41 +6,36 @@
 //
 
 import SwiftUI
+import MVGKit
 
 struct LineLabelView: View {
     
     var lineName: String
     var textColor: Color = .white
     var color: Color
+    // currently ignored
     var width: CGFloat
     var pill: Bool
     
     var body: some View {
         Text(lineName)
+            .padding(.horizontal,3)
             .font(.system(size: 15))
             .bold()
             .foregroundStyle(textColor)
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.center)
-            .frame(width: width, height: 20)
+            .frame(minWidth: width)
+            .frame(height: 20)
             .background(RoundedRectangle(cornerSize: CGSize(width: pill ? 12 : 6, height: pill ? 12 : 6)).fill(color))
     }
 
 }
 
-enum TransportType: String {
-    case ubahn = "UBAHN"
-    case tram = "TRAM"
-    case sbahn = "SBAHN"
-    case bus = "BUS"
-    case regionalBus = "REGIONAL_BUS"
-    case bahn = "BAHN"
-}
-
 struct TransportLabelView: View {
 
     var label: String
-    var transportType: TransportType
+    var transportType: MVGKit.TransportType
 
     static let ubahnColors: [String: (Double, Double, Double)] = [
         "U1": (0.243, 0.447, 0.212),
@@ -165,6 +160,7 @@ struct TransportLabelView: View {
         VStack {
             TransportLabelView(label: "X30", transportType: .bus)
             TransportLabelView(label: "X35", transportType: .bus)
+            TransportLabelView(label: "X205", transportType: .bus)
             TransportLabelView(label: "50", transportType: .bus)
             TransportLabelView(label: "51", transportType: .bus)
             TransportLabelView(label: "100", transportType: .bus)

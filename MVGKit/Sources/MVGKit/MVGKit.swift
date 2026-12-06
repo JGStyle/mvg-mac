@@ -13,37 +13,15 @@ public func getNearbyStations(latitude: Double, longitude: Double) async throws 
 }
 
 
-public func getDeparturesFromStation(globalId: String, limit: Int = 10, includeUBahn : Bool = true, includeTram : Bool = true, includeBus : Bool = true, includeSBahn : Bool = true, includeRegionalBus : Bool = true, includeBahn : Bool = true) async throws -> [Departure] {
+public func getDeparturesFromStation(globalId: String, limit: Int = 10, ttypes:Set<TransportType> = [.ubahn, .bus, .tram, .sbahn]) async throws -> [Departure] {
 
-    var transportTypes: String = "&transportTypes="
-
-    if (includeUBahn || includeTram || includeBus || includeSBahn || includeRegionalBus || includeBahn) {
-        var ttypes : [String] = []
-        if (includeUBahn) {
-            ttypes.append("UBAHN")
-        }
-        if (includeTram) {
-            ttypes.append("TRAM")
-        }
-        if (includeBus) {
-            ttypes.append("BUS")
-        }
-        if(includeSBahn) {
-            ttypes.append("SBAHN")
-        }
-        if(includeRegionalBus) {
-            ttypes.append("REGIONAL_BUS")
-        }
-        if(includeBus) {
-            ttypes.append("BUS")
-        }
-        if(includeBahn) {
-            ttypes.append("BAHN")
-        }
-        transportTypes += ttypes.joined(separator: ",")
+    if ttypes.count == 0 {
+        print("faulty request")
     }
 
-    let endpoint : URL = URL(string: url_base + "/departures?globalId=\(globalId)&limit=\(limit)\(transportTypes)")!
+    let transportTypes: String = ttypes.map(\.rawValue).sorted().joined(separator: ",")
+
+    let endpoint : URL = URL(string: url_base + "/departures?globalId=\(globalId)&limit=\(limit)&transportTypes=\(transportTypes)")!
     print("asking \(endpoint)")
 
     let (data, _) = try await URLSession.shared.data(from: endpoint)
@@ -59,9 +37,6 @@ public func getDeparturesFromStation(globalId: String, limit: Int = 10, includeU
 
 public func getLinesFromStation(globalId: String) async throws -> [Line] {
 
-// connections from station
-// /api/bgw-pt/v3/lines/de:09162:130
-
     let endpoint : URL = URL(string: url_base + "/lines/\(globalId)")!
     print("asking \(endpoint)")
 
@@ -71,8 +46,17 @@ public func getLinesFromStation(globalId: String) async throws -> [Line] {
     return try JSONDecoder().decode([Line].self, from: data)
 }
 
+public func getMessages() async throws {
+    let endpoint : URL = URL(string: url_base + "/messages")!
+    print("asking \(endpoint)")
+
+    let (data, _) = try await URLSession.shared.data(from: endpoint)
+    print("\n\n response messages \(data)\n")
+}
 
 
+
+// https://www.mvg.de/api/bgw-pt/v3/locations?query=h&locationTypes=STATION
 
 
 
