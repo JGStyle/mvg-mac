@@ -12,7 +12,6 @@ public func getNearbyStations(latitude: Double, longitude: Double) async throws 
     return try JSONDecoder().decode([Station].self, from: data)
 }
 
-
 public func getDeparturesFromStation(globalId: String, limit: Int = 10, ttypes:Set<TransportType> = [.ubahn, .bus, .tram, .sbahn]) async throws -> [Departure] {
 
     if ttypes.count == 0 {
@@ -31,9 +30,7 @@ public func getDeparturesFromStation(globalId: String, limit: Int = 10, ttypes:S
     decoder.dateDecodingStrategy = .millisecondsSince1970
 
     return try decoder.decode([Departure].self, from: data)
-
 }
-
 
 public func getLinesFromStation(globalId: String) async throws -> [Line] {
 
@@ -47,6 +44,8 @@ public func getLinesFromStation(globalId: String) async throws -> [Line] {
 }
 
 public func getMessages() async throws {
+    // unfinished
+
     let endpoint : URL = URL(string: url_base + "/messages")!
     print("asking \(endpoint)")
 
@@ -54,14 +53,17 @@ public func getMessages() async throws {
     print("\n\n response messages \(data)\n")
 }
 
+public func searchStations(query: String) async throws -> [StationSearchResult] {
+    var components = URLComponents(string: url_base + "/locations")!
+    components.queryItems = [
+        URLQueryItem(name: "query", value: query),
+        URLQueryItem(name: "locationTypes", value: "STATION"),
+    ]
+    let endpoint = components.url!
+    print("asking \(endpoint)")
 
+    let (data, _) = try await URLSession.shared.data(from: endpoint)
 
-// https://www.mvg.de/api/bgw-pt/v3/locations?query=h&locationTypes=STATION
-
-
-
-
-
-
-
+    return try JSONDecoder().decode([StationSearchResult].self, from: data)
+}
 

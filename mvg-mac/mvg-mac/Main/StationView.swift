@@ -1,4 +1,12 @@
+//
+//  StationView.swift
+//  mvg-mac
+//
+//  Created by Josef Schmid on 05.12.26.
+//
+
 import SwiftUI
+import AppKit
 import Playgrounds
 import MVGKit
 
@@ -10,18 +18,17 @@ struct StationView: View {
     private var minuteFormatter = DateFormatter()
     private var exactTimeFormatter = DateFormatter()
     
-    init() {
-        self.model = StationViewModel()
+    @Environment(\.openWindow) private var openWindow
+    
+    init(model: StationViewModel) {
+        self.model = model
         self.minuteFormatter.dateFormat = "mm"
         self.exactTimeFormatter.dateFormat = "HH:mm:ss"
     }
     
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Rectangle()
-                .fill(model.loading ? .blue : .clear)
-                .frame(height: 2)
-                .padding(0)
+            ProgressBarView(loading: model.loading)
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .bottom, spacing: 3) {
@@ -30,10 +37,6 @@ struct StationView: View {
                             HStack (spacing: 2) {
                                 Text(exactTimeFormatter.string(from: model.fetchTime))
                                     .foregroundStyle(.secondary)
-//                                if (model.loading) {
-//                                    ProgressView()
-//                                        .controlSize(.small)
-//                                }
                             }
                             .offset(y:1)
 
@@ -106,7 +109,7 @@ struct StationView: View {
                             Text(model.mvgKitLabelFilter)
                                 .bold()
                             if model.mvgKitDestinationFilter != "" {
-                                Text(":" + model.mvgKitDestinationFilter.prefix(2))
+                                Text(" " + model.mvgKitDestinationFilter.prefix(2))
                                     .bold()
                             }
                         }
@@ -158,73 +161,55 @@ struct StationView: View {
                                     } label : {
                                         Text(departure.destination)
                                             .font(.system(size: 16))
+                                            .lineLimit(nil)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
                                     }
                                     .buttonStyle(.plain)
-                                    Spacer()
-                                    Text("'" + minuteFormatter.string(from: departure.realtimeDepartureTime))
-                                        .font(.system(size: 15).monospacedDigit())
-                                        .bold()
+                                    HStack(spacing: 0) {
+                                        Text("'" + minuteFormatter.string(from: departure.realtimeDepartureTime))
+                                            .font(.system(size: 15).monospacedDigit())
+                                            .bold()
+                                            .foregroundStyle(departure.delayMinutes >= 1 ? .red : .primary)
+                                            .strikethrough(departure.cancelled)
+                                            .fixedSize()
+                                    }
                                 }
                             }
                         }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .animation(.easeInOut(duration: 0.5), value:model.departures.map(\.id))
+                .transition(
+                    .asymmetric(
+                        insertion: .opacity.combined(with: .offset(y: 15)),
+                        removal: .opacity
+                    )
+                )
+                
             }
             .frame(maxWidth:.infinity, alignment: .leading)
             .padding(.horizontal)
             .padding(.bottom)
             .padding(.top, 10)
-            .onAppear {
-                Task {
+            .task {
+                while !Task.isCancelled {
                     await model.updateDepartures()
+                    try? await Task.sleep(for: .seconds(10))
                 }
             }
         }
-    }
-}
-
-extension StationView {
-    static var mockDepartures: [MVGKit.Departure] {
-        let now = Date()
-
-        func mock(_ minutes: Double, _ transportType: MVGKit.TransportType, _ label: String, _ destination: String, trip: Int) -> MVGKit.Departure {
-            let time = now.addingTimeInterval(minutes * 60)
-            return MVGKit.Departure(
-                plannedDepartureTime: time,
-                realtime: true,
-                realtimeDepartureTime: time,
-                transportType: transportType,
-                label: label,
-                divaId: "mock-\(label)",
-                network: "swm",
-                trainType: "",
-                destination: destination,
-                cancelled: false,
-                sev: false,
-                platform: nil,
-                platformChange: nil,
-                bannerHash: "",
-                occupancy: "LOW",
-                stationGlobalId: "de:09162:130",
-                stopPointGlobalId: "de:09162:130:1:1",
-                lineId: "mock-\(label)-\(trip)",
-                tripCode: trip
-            )
-        }
-
-        return [
-            mock(2, .ubahn, "U2", "Messestadt Ost", trip: 1),
-            mock(4, .bus, "154", "Arabellapark", trip: 2),
-            mock(6, .ubahn, "U2", "Feldmoching", trip: 3),
-            mock(9, .tram, "27", "Sendlinger Tor", trip: 4),
-            mock(12, .bus, "100", "Ostbahnhof", trip: 5),
-        ]
+        Button(action: {
+            openWindow(id: "settings")
+            NSApp.activate()
+        }, label: {
+            Text("Settings")
+        })
     }
 }
 
 #Preview {
-    StationView()
+    StationView(model: StationViewModel())
         .frame(width:300, height: 500)
-
 }

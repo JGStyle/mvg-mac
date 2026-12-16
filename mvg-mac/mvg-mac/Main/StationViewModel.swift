@@ -79,7 +79,6 @@ final class StationViewModel {
         defer { loading = false }
         
         if mustUpdateLocation {
-            mustUpdateLocation = false
             await updateStationFromLocation()
             return
         }
@@ -107,9 +106,12 @@ final class StationViewModel {
             
             let closestStation = stations.first!
             
+            mustUpdateLocation = false
+            
             await selectStation(globalId: closestStation.globalId, name: closestStation.name)
             
             nearbyStations = stations
+            
             
         } catch {
             print("error")
@@ -134,16 +136,29 @@ final class StationViewModel {
     
 }
 
-
 func getLocation() async throws -> CLLocation? {
+
+    print("Requesting location")
+
     for try await update in CLLocationUpdate.liveUpdates() {
+
+        print("Received location update")
+        print("Authorization denied:", update.authorizationDenied)
+        print("Location unavailable:", update.locationUnavailable)
+        print("Task cancelled:", Task.isCancelled)
+
         if update.authorizationDenied {
             return nil
         }
-        
+
         if let location = update.location {
+            print("Location received")
             return location
         }
     }
+
+    print("Location stream ended. Cancelled:", Task.isCancelled)
+
     return nil
 }
+

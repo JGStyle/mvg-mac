@@ -18,6 +18,7 @@ struct UBahnLogoView: View {
             .multilineTextAlignment(.center)
             .frame(width: 20, height: 20)
             .background(RoundedRectangle(cornerSize: CGSize(width: 3, height: 3)).fill(.blue))
+            .drawingGroup()
     }
 }
 
@@ -50,9 +51,9 @@ struct TramLogoView: View {
 struct BusLogoView: View {
     var body: some View {
         Text("BUS")
-            .font(.system(size: 6))
-            .bold()
             .foregroundStyle(.white)
+            .bold()
+            .font(.system(size: 6))
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.center)
             .frame(width: 20, height: 20)

@@ -18,6 +18,23 @@ public struct Station: Codable, CustomStringConvertible {
     }
 }
 
+public struct StationSearchResult: Codable, CustomStringConvertible {
+    public let globalId: String
+    public let name: String
+    public let place: String
+    public let latitude: Double
+    public let longitude: Double
+    public let tariffZones: String
+    public let aliases: String
+    public let divaId: Int
+    public let hasZoomData: Bool
+    public let transportTypes: [TransportType]
+
+    public var description: String {
+        "\(name), \(place) (\(globalId))"
+    }
+}
+
 public struct Departure: Codable, Identifiable, CustomStringConvertible {
     public let plannedDepartureTime: Date
     public let realtime: Bool
@@ -41,50 +58,17 @@ public struct Departure: Codable, Identifiable, CustomStringConvertible {
     public let lineId: String
     public let tripCode: Int
 
-    // remove when no longer needed
-    public init(
-        plannedDepartureTime: Date,
-        realtime: Bool,
-        realtimeDepartureTime: Date,
-        transportType: TransportType,
-        label: String,
-        divaId: String,
-        network: String,
-        trainType: String,
-        destination: String,
-        cancelled: Bool,
-        sev: Bool,
-        platform: Int?,
-        platformChange: Bool?,
-        bannerHash: String,
-        occupancy: String,
-        stationGlobalId: String,
-        stopPointGlobalId: String,
-        lineId: String,
-        tripCode: Int
-    ) {
-        self.plannedDepartureTime = plannedDepartureTime
-        self.realtime = realtime
-        self.realtimeDepartureTime = realtimeDepartureTime
-        self.transportType = transportType
-        self.label = label
-        self.divaId = divaId
-        self.network = network
-        self.trainType = trainType
-        self.destination = destination
-        self.cancelled = cancelled
-        self.sev = sev
-        self.platform = platform
-        self.platformChange = platformChange
-        self.bannerHash = bannerHash
-        self.occupancy = occupancy
-        self.stationGlobalId = stationGlobalId
-        self.stopPointGlobalId = stopPointGlobalId
-        self.lineId = lineId
-        self.tripCode = tripCode
+    public var delaySeconds: TimeInterval {
+        realtimeDepartureTime.timeIntervalSince(plannedDepartureTime)
     }
 
-    public var id: String { "\(lineId)-\(stationGlobalId)-\(realtimeDepartureTime.description)" }
+    public var delayMinutes: Int {
+        Int(delaySeconds / 60)
+    }
+
+    public var id: String {
+        "\(lineId)-\(tripCode)-\(stopPointGlobalId)-\(plannedDepartureTime.timeIntervalSince1970)"
+    }
 
     public var description: String {
         let formatter = DateFormatter()
