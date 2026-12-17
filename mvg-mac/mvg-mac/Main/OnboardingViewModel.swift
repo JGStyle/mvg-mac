@@ -21,7 +21,6 @@ final class OnboardingViewModel {
         self.settings = settings
     }
 
-    /// Looks up the user's location and fetches the stations around it.
     func loadNearbyStations() async {
         loadingFailed = false
         do {
@@ -38,15 +37,23 @@ final class OnboardingViewModel {
         }
     }
 
-    func isFavorite(_ station: MVGKit.Station) -> Bool {
-        settings.favoriteStations[station.globalId] != nil
+    func isFavorite(_ stationGlobalId: String) -> Bool {
+        settings.favoriteStations[stationGlobalId] != nil
     }
 
     func toggleFavorite(_ station: MVGKit.Station) {
-        if isFavorite(station) {
+        if isFavorite(station.globalId) {
             settings.favoriteStations.removeValue(forKey: station.globalId)
         } else {
             settings.favoriteStations[station.globalId] = station.name
+        }
+    }
+    
+    func toggleFavorite(_ stationName: String, stationGlobalId: String) {
+        if isFavorite(stationGlobalId) {
+            settings.favoriteStations.removeValue(forKey: stationGlobalId)
+        } else {
+            settings.favoriteStations[stationGlobalId] = stationName
         }
     }
 }

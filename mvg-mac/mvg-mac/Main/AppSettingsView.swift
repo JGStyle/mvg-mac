@@ -91,7 +91,7 @@ struct AppSettingsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Toggle("Launch at login", isOn: $settings.autoStart)
 
-                Text("Automatically launch the app after logging into your Mac account")
+                Text("Automatically launch the app when you log into your mac")
                     .foregroundStyle(.secondary)
             }
 
@@ -183,7 +183,7 @@ struct AppSettingsView: View {
             Text("2026")
                 .foregroundStyle(.secondary)
 
-            Text("Made with 🫶 in Munich by [Josef Schmid](https://jgs.dev)")
+            Text("Made with <3 in Munich by [Josef Schmid](https://jgs.dev)")
                 .foregroundStyle(.secondary)
 
             Text("All live data comes directly from [MVG](https://www.mvg.de).")

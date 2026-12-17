@@ -20,7 +20,7 @@ final class StationViewModel {
     private(set) var selectedStationGlobalId = "de:09162:130"
     private(set) var selectedStationTransportTypes: Set<MVGKit.TransportType> =  [.ubahn, .bus, .tram]
     
-    private(set) var departures : [MVGKit.Departure] = StationView.mockDepartures
+    private(set) var departures : [MVGKit.Departure] = []
     
     // query params
     var limitMinutes : Int = 10

@@ -20,6 +20,7 @@ struct OnboardingView: View {
     // content
     @State private var locationAccessGranted = false
     @State private var autoStart = true
+    @State private var showStationPicker = false
 
     func completeLocationPage() async {
         async let selectClosest: Void = model.updateStationFromLocation()
@@ -51,25 +52,37 @@ struct OnboardingView: View {
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    List(onboardingModel.nearbyStations, id: \.globalId) { station in
-                        Button {
-                            onboardingModel.toggleFavorite(station)
-                        } label: {
-                            HStack {
-                                Image(systemName: onboardingModel.isFavorite(station) ? "star.fill" : "star")
-                                    .foregroundStyle(onboardingModel.isFavorite(station) ? .yellow : .secondary)
-                                Text(station.name)
-                                Spacer()
-                                Text("\(station.distanceInMeters) m")
-                                    .foregroundStyle(.secondary)
-                                    .monospacedDigit()
+                    VStack {
+                        List(onboardingModel.nearbyStations, id: \.globalId) { station in
+                            Button {
+                                onboardingModel.toggleFavorite(station)
+                            } label: {
+                                HStack {
+                                    Image(systemName: onboardingModel.isFavorite(station.globalId) ? "star.fill" : "star")
+                                        .foregroundStyle(onboardingModel.isFavorite(station.globalId) ? .yellow : .secondary)
+                                    Text(station.name)
+                                    Spacer()
+                                    Text("\(station.distanceInMeters) m")
+                                        .foregroundStyle(.secondary)
+                                        .monospacedDigit()
+                                }
+                                .contentShape(Rectangle())
                             }
-                            .contentShape(Rectangle())
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
+                        .listStyle(.plain)
+                        .scrollContentBackground(.hidden)
+                        
+                        Button(action: {
+                        }, label: {
+                            Text("find a different one")
+                        })
+                            .popover(
+                                isPresented: $showStationPicker,
+                                content: {StationSearchPicker(onSelect: { stationSearchResult in
+                                    onboardingModel.toggleFavorite(stationSearchResult.name, stationGlobalId: stationSearchResult.globalId)
+                                })})
                     }
-                    .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
                 }
             }
             .frame(width: 250, height: 150)
@@ -126,7 +139,7 @@ struct OnboardingView: View {
                                 .bold()
                                 .padding(.top, 26)
 
-                            Text("Automatically start the app when logging into your mac")
+                            Text("Automatically start the app when you log in to your mac")
                                 .frame(width: 230, alignment: .leading)
                                 .padding(.top, 8)
 
@@ -136,11 +149,13 @@ struct OnboardingView: View {
                         }
                     )
                 } onFinish: {
+                    AppSettings.shared.autoStart = self.autoStart
                     carouselPage += 1
                 }
 
             case 4:
-                OnboardingPage {
+                OnboardingPage (
+                    Content: {
                     AnyView(
                         VStack(spacing: 0) {
                             Image(systemName: "lightbulb")
@@ -169,9 +184,7 @@ struct OnboardingView: View {
                                 .padding(.top, 4)
                         }
                     )
-                } onFinish: {
-                    carouselPage += 1
-                }
+                }, isFinalPage: true)
 
             default:
                 Text("Default")
@@ -182,12 +195,29 @@ struct OnboardingView: View {
         .animation(.easeInOut(duration: 0.25), value: carouselPage)
     }
 }
+
 struct OnboardingPage: View {
     
     @ViewBuilder var Content: () -> AnyView
-    var onFinish: () async -> Void
+    var onFinish: () async -> Void = {}
     @State private var isLoading: Bool = false
     
+    @Environment(\.dismissWindow) private var dismissWindow
+    
+    var isFinalPage : Bool = false
+    
+    func pageButton() {
+        Task {
+            isLoading = true
+            await onFinish()
+            defer { isLoading = false }
+            if isFinalPage {
+                AppSettings.shared.onboardingComplete = true
+                dismissWindow(id: "onboarding")
+            }
+        }
+    }
+
     var body: some View {
         
         VStack(spacing: 0) {
@@ -203,12 +233,10 @@ struct OnboardingPage: View {
                         .controlSize(.small)
                 } else {
                     Button {
-                        Task {
-                            isLoading = true
-                            await onFinish()
-                            isLoading = false
-                        }
-                    } label: {Text("Continue")}
+                        pageButton()
+                    } label: {
+                        Text(isFinalPage ? "Finish" : "Continue")
+                    }
                 }
             }
             .frame(height: 24)

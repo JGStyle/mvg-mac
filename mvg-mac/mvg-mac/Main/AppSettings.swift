@@ -7,6 +7,7 @@
 
 import Foundation
 import Observation
+import ServiceManagement
 
 @Observable
 class AppSettings {
@@ -23,11 +24,22 @@ class AppSettings {
     }
     
     var autoStart: Bool {
-        didSet {
-            UserDefaults.standard.set(
-                autoStart,
-                forKey: "autostart"
-            )
+        get {
+            access(keyPath: \.autoStart)
+            return SMAppService.mainApp.status == .enabled
+        }
+        set {
+            withMutation(keyPath: \.autoStart) {
+                do {
+                    if newValue {
+                        try SMAppService.mainApp.register()
+                    } else {
+                        try SMAppService.mainApp.unregister()
+                    }
+                } catch {
+                    print("Login item update failed with \(error)")
+                }
+            }
         }
     }
     
@@ -42,7 +54,6 @@ class AppSettings {
     
     init() {
         self.favoriteStations = UserDefaults.standard.dictionary(forKey: "favoriteStations") as? [String: String] ?? [:]
-        self.autoStart = UserDefaults.standard.bool(forKey: "autostart")
         self.onboardingComplete = UserDefaults.standard.bool(forKey: "onboardingComplete")
     }
 }
