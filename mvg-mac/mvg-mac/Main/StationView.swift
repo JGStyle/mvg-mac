@@ -44,13 +44,26 @@ struct StationView: View {
                                     openWindow(id: "settings")
                                     NSApp.activate()
                                 }, label: {
-                                    Image(systemName: "gearshape.fill")
+                                    Image(systemName: "gearshape.circle.fill")
                                         .foregroundStyle(.secondary)
                                         .opacity(showControls ? 1 : 0)
                                         .animation(.easeInOut(duration: 0.15), value: showControls)
                                 })
                                 .buttonStyle(.plain)
+                                .help("Settings")
                                 
+                                Button(action: {
+                                    NSApplication.shared.terminate(nil)
+                                }, label: {
+                                    Image(systemName: "power.circle.fill")
+                                        .foregroundStyle(.secondary)
+                                        .opacity(showControls ? 1 : 0)
+                                        .animation(.easeInOut(duration: 0.15), value: showControls)
+                                })
+                                .buttonStyle(.plain)
+                                .help("Quit")
+                                .keyboardShortcut("q")
+
                             }
                             .offset(y:1)
 
