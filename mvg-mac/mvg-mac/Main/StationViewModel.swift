@@ -104,14 +104,21 @@ final class StationViewModel {
             
             let stations = try await MVGKit.getNearbyStations(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude)
             
-            let closestStation = stations.first!
+            var selectNextStation: MVGKit.Station = stations.first!
+
+            let favoriteStations = AppSettings.shared.favoriteStations
+            for station in stations {
+                if favoriteStations[station.globalId] != nil {
+                    selectNextStation = station
+                    break
+                }
+            }
             
             mustUpdateLocation = false
             
-            await selectStation(globalId: closestStation.globalId, name: closestStation.name)
+            await selectStation(globalId: selectNextStation.globalId, name: selectNextStation.name)
             
             nearbyStations = stations
-            
             
         } catch {
             print("error")

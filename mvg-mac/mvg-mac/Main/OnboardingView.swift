@@ -73,15 +73,7 @@ struct OnboardingView: View {
                         .listStyle(.plain)
                         .scrollContentBackground(.hidden)
                         
-                        Button(action: {
-                        }, label: {
-                            Text("find a different one")
-                        })
-                            .popover(
-                                isPresented: $showStationPicker,
-                                content: {StationSearchPicker(onSelect: { stationSearchResult in
-                                    onboardingModel.toggleFavorite(stationSearchResult.name, stationGlobalId: stationSearchResult.globalId)
-                                })})
+                        Text("Find and select more later in settings")
                     }
                 }
             }

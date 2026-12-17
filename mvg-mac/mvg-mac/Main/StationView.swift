@@ -20,7 +20,7 @@ struct StationView: View {
     
     @Environment(\.openWindow) private var openWindow
     
-    @State private var showSettings = false
+    @State private var showControls = false
     
     init(model: StationViewModel) {
         self.model = model
@@ -39,16 +39,18 @@ struct StationView: View {
                             HStack (spacing: 2) {
                                 Text(exactTimeFormatter.string(from: model.fetchTime))
                                     .foregroundStyle(.secondary)
+                                
                                 Button(action: {
                                     openWindow(id: "settings")
                                     NSApp.activate()
                                 }, label: {
                                     Image(systemName: "gearshape.fill")
                                         .foregroundStyle(.secondary)
-                                        .opacity(showSettings ? 1 : 0)
-                                        .animation(.easeInOut(duration: 0.15), value: showSettings)
+                                        .opacity(showControls ? 1 : 0)
+                                        .animation(.easeInOut(duration: 0.15), value: showControls)
                                 })
                                 .buttonStyle(.plain)
+                                
                             }
                             .offset(y:1)
 
@@ -96,7 +98,7 @@ struct StationView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .onHover(perform: {
-                    showSettings = $0
+                    showControls = $0
                 })
 
                 Divider()
