@@ -197,7 +197,19 @@ struct AppSettingsView: View {
                 destination: URL(string: "https://github.com")!
             )
             .buttonStyle(.link)
+            
+            Text("\(Bundle.main.appVersion) (\(Bundle.main.buildNumber))")
+                .foregroundStyle(.secondary)
         }
+    }
+}
+
+extension Bundle {
+    var appVersion: String {
+        infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+    }
+    var buildNumber: String {
+        infoDictionary?["CFBundleVersion"] as? String ?? "?"
     }
 }
 
