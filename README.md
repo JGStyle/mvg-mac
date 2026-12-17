@@ -3,6 +3,10 @@
 
 Quickly display departure information of munich public transport stations in your mac's menu bar.
 
+More Info and screenshots:
+
+[jgs.dev/projects/mvg-mac](https://jgs.dev/projects/mvg-mac)
+
 # Installation
 
 After unzipping the latest release, drag the app to your Application folder.
