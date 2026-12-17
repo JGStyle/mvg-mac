@@ -74,8 +74,6 @@ struct StationView: View {
                                     .bold()
                                     .lineLimit(1)
                                     .truncationMode(.tail)
-                                    .frame(maxWidth: 140, alignment: .leading)
-                                    .fixedSize()
                                 Button(action: {
                                     showStationPicker = true
                                 }, label: {
@@ -94,11 +92,13 @@ struct StationView: View {
                             }
                         }
 
-                        Spacer()
+                        Spacer(minLength: 0)
 
                         StationTTLogoViewLinear(
                             transportTypes: Array(model.selectedStationTransportTypes)
                         )
+                        .fixedSize()
+                        .layoutPriority(1)
                         .padding(.bottom, 4)
                     }
 
