@@ -35,7 +35,7 @@ struct MVGApp: App {
         
         MenuBarExtra {
             StationView(model: svm)
-                .frame(width:300)
+                .frame(width:280)
         } label: {
             Text(menuBarTitle)
         }

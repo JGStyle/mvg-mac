@@ -21,6 +21,7 @@ struct StationView: View {
     @Environment(\.openWindow) private var openWindow
     
     @State private var showControls = false
+    @State private var showStationPicker = false
     
     init(model: StationViewModel) {
         self.model = model
@@ -67,13 +68,29 @@ struct StationView: View {
                             }
                             .offset(y:1)
 
-                            HStack(spacing: 4) {
+                            HStack(spacing: 2) {
                                 Text(model.selectedStationName)
                                     .font(.system(size: 21))
                                     .bold()
+                                    .lineLimit(1)
+                                    .truncationMode(.tail)
+                                    .frame(maxWidth: 140, alignment: .leading)
                                     .fixedSize()
-//                                Image(systemName: "chevron.up.chevron.down")
-//                                    .bold()
+                                Button(action: {
+                                    showStationPicker = true
+                                }, label: {
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .bold()
+                                })
+                                .buttonStyle(.plain)
+                                .popover(isPresented: $showStationPicker, content: {
+                                    StationSearchPicker(onSelect: { selection in
+                                        Task {
+                                            await model.selectStation(globalId: selection.globalId, name: selection.name)
+                                            showStationPicker = false
+                                        }
+                                    })
+                                })
                             }
                         }
 

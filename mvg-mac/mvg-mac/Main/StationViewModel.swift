@@ -132,7 +132,13 @@ final class StationViewModel {
             
             selectedStationName = name
             selectedStationGlobalId = globalId
-            selectedStationTransportTypes = Set(lines.map({ line in line.transportType }))
+            selectedStationTransportTypes = Set(lines.map({ line in
+                if line.transportType == .regionalBus {
+                    return .bus
+                } else {
+                    return line.transportType
+                }
+            }))
             
             await updateDepartures()
         } catch {
