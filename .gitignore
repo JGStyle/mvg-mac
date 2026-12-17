@@ -33,3 +33,7 @@ Packages/
 .env
 .env.*
 !.env.example
+
+
+# Builds / Releases
+builds/
