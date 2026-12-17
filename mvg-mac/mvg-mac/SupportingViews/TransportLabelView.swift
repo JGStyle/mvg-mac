@@ -38,6 +38,7 @@ struct TransportLabelView: View {
     var transportType: MVGKit.TransportType
 
     static let ubahnColors: [String: (Double, Double, Double)] = [
+        "U0": (0.247, 0.247, 0.247),
         "U1": (0.243, 0.447, 0.212),
         "U2": (0.761, 0.031, 0.192),
         "U3": (0.925, 0.404, 0.145),

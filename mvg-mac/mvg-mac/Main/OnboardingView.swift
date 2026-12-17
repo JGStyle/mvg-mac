@@ -131,11 +131,11 @@ struct OnboardingView: View {
                                 .bold()
                                 .padding(.top, 26)
 
-                            Text("Automatically start the app when you log in to your mac")
+                            Text("Automatically start the app when you log in to your mac.")
                                 .frame(width: 230, alignment: .leading)
                                 .padding(.top, 8)
 
-                            Text("The app does not use any resources when not open.")
+                            Text("The app does not perform any requests or background tasks when not open.")
                                 .frame(width: 230, alignment: .leading)
                                 .padding(.top, 4)
                         }
@@ -153,27 +153,37 @@ struct OnboardingView: View {
                             Image(systemName: "lightbulb")
                                 .font(.system(size: 90, weight: .regular))
                                 .frame(width: 100, height: 100)
-
+                            
                             Text("Useful")
                                 .font(.system(size: 20))
                                 .bold()
                                 .padding(.top, 26)
 
-                            Text("Click on one the Transport letters to filter by transport type")
-                                .frame(width: 230, alignment: .leading)
-                                .padding(.top, 8)
+                            Grid (verticalSpacing: 4) {
+                                GridRow {
+                                    Text("1")
+                                        .bold()
+                                    
+                                    Text("Use the line below the station name to filter by transport type and limit results.")
+                                        .frame(width: 230, alignment: .leading)
+                                }
+                                GridRow {
+                                    Text("2")
+                                        .bold()
 
-                            Text("Select the amount of minutes you want to look ahead")
-                                .frame(width: 230, alignment: .leading)
-                                .padding(.top, 4)
-
-                            Text("Click on a line label to filter for that line")
-                                .frame(width: 230, alignment: .leading)
-                                .padding(.top, 4)
-
-                            Text("Click on a line destination to filter for that destination&line")
-                                .frame(width: 230, alignment: .leading)
-                                .padding(.top, 4)
+                                    VStack(alignment: .leading, spacing: 0) {
+                                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                            Text("You can click on a line label")
+                                            TransportLabelView(label: "U0", transportType: .ubahn)
+                                                .scaleEffect(0.8, anchor: .center)
+                                                .frame(width: 29, height: 16)
+                                        }
+                                        Text("or destination line to focus results and the menu bar item only on this target.")
+                                    }
+                                    .frame(width: 230, alignment: .leading)
+                                }
+                            }
+                            .padding(.top, 8)
                         }
                     )
                 }, isFinalPage: true)
